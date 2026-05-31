@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>my planner</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --olive:#aa9d48;--olive-lt:#f5f2e0;--olive-md:#d4cc8e;--olive-dk:#6b6220;
+  --wine:#904d49;--wine-lt:#f7edec;--wine-md:#c98e8b;--wine-dk:#5c2e2b;
+  --sand:#cbb39b;--sand-lt:#f7f1eb;--sand-md:#e0cfc0;--sand-dk:#7a6a56;
+  --pink:#f2c4ce;--pink-lt:#fdf0f3;--pink-md:#f7d9e0;--pink-dk:#8c4a57;
+  --text:#1a1a1a;--text2:#555;--text3:#888;--bg:#fff;--bg2:#fafafa;--border:#e5e5e5;
+}
+body{font-family:system-ui,-apple-system,sans-serif;background:#fff;color:var(--text);padding:1.5rem 1rem;max-width:760px;margin:0 auto;}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:8px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;border-radius:50%;background:var(--pink-lt);border:1px solid var(--pink);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--olive);}
+.logo-text{font-size:18px;font-weight:500;}
+.logo-sub{font-size:11px;color:var(--wine);letter-spacing:0.07em;text-transform:uppercase;}
+.sync-status{font-size:11px;padding:3px 10px;border-radius:10px;display:flex;align-items:center;gap:5px;}
+.sync-saved{background:var(--olive-lt);color:var(--olive-dk);border:1px solid var(--olive-md);}
+.sync-saving{background:var(--sand-lt);color:var(--sand-dk);border:1px solid var(--sand-md);}
+.sync-offline{background:var(--wine-lt);color:var(--wine-dk);border:1px solid var(--wine-md);}
+.tabs{display:flex;gap:6px;margin-bottom:1.5rem;padding:6px;background:var(--sand-lt);border-radius:20px;flex-wrap:wrap;border:1px solid var(--sand-md);}
+.tab-btn{padding:7px 16px;border-radius:16px;border:none;background:transparent;color:var(--sand-dk);font-size:13px;cursor:pointer;font-family:inherit;transition:all 0.15s;display:flex;align-items:center;gap:5px;}
+.tab-btn.active{background:var(--wine);color:#fff;}
+.tab-btn:hover:not(.active){background:var(--pink-md);color:var(--wine-dk);}
+.view{display:none;}.view.active{display:block;}
+.section-header{font-size:11px;font-weight:500;letter-spacing:0.09em;text-transform:uppercase;color:var(--wine);margin:1.4rem 0 0.6rem;padding-bottom:6px;border-bottom:1.5px solid var(--wine-md);display:flex;align-items:center;gap:6px;}
+.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-bottom:0.5rem;}
+.check-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--pink-md);background:#fff;cursor:pointer;transition:all 0.12s;font-size:13px;color:var(--text);}
+.check-item:hover{background:var(--pink-lt);border-color:var(--pink);}
+.check-item.done{background:var(--pink-lt);border-color:var(--wine-md);}
+.check-item.done .check-label{color:var(--wine);text-decoration:line-through;text-decoration-color:var(--wine-md);}
+.check-item.done .chkbox{background:var(--wine);border-color:var(--wine);color:#fff;}
+.chkbox{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--sand);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;}
+.pill-tag{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500;flex-shrink:0;}
+.pill-wine{background:var(--wine-lt);color:var(--wine-dk);}
+.pill-olive{background:var(--olive-lt);color:var(--olive-dk);}
+.pill-sand{background:var(--sand-lt);color:var(--sand-dk);}
+.pill-pink{background:var(--pink-lt);color:var(--pink-dk);}
+textarea,input[type=text],input[type=date],select{border:1px solid var(--sand-md);border-radius:10px;padding:8px 10px;font-size:13px;font-family:inherit;background:#fff;color:var(--text);resize:vertical;outline:none;width:100%;}
+textarea:focus,input:focus,select:focus{border-color:var(--wine);}
+.field-label{font-size:11px;font-weight:500;color:var(--wine);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;}
+.field-block{display:flex;flex-direction:column;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.goals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-bottom:12px;}
+.goal-card{border-radius:14px;padding:12px;}
+.goal-card.g-personal{background:var(--pink-lt);border:1px solid var(--pink);}
+.goal-card.g-relational{background:var(--sand-lt);border:1px solid var(--sand);}
+.goal-card.g-career{background:var(--wine-lt);border:1px solid var(--wine-md);}
+.goal-card.g-education{background:var(--olive-lt);border:1px solid var(--olive-md);}
+.goal-card.g-health{background:var(--pink-lt);border:1px solid var(--pink-md);}
+.goal-card textarea{background:transparent;border-color:rgba(0,0,0,0.08);min-height:64px;font-size:12px;}
+.goal-card-header{font-size:12px;font-weight:500;margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.date-input{width:auto;}
+.date-row{display:flex;gap:8px;align-items:center;margin-bottom:1rem;flex-wrap:wrap;}
+.page-title{font-size:22px;font-weight:500;margin-bottom:2px;}
+.accent-bar{height:4px;border-radius:2px;margin-bottom:1.2rem;}
+.accent-wine{background:var(--wine-md);}.accent-olive{background:var(--olive-md);}.accent-sand{background:var(--sand);}.accent-pink{background:var(--pink);}
+.routine-block{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.routine-card{border-radius:14px;padding:12px;border:1px solid;}
+.routine-morning{background:var(--olive-lt);border-color:var(--olive-md);}
+.routine-evening{background:var(--pink-lt);border-color:var(--pink);}
+.routine-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;}
+.routine-morning .routine-title{color:var(--olive-dk);}
+.routine-evening .routine-title{color:var(--pink-dk);}
+.routine-card .check-item{border-color:rgba(0,0,0,0.08);background:rgba(255,255,255,0.6);}
+.routine-card .check-item:hover{background:rgba(255,255,255,0.9);}
+.add-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid var(--sand);background:var(--sand-lt);cursor:pointer;color:var(--sand-dk);display:inline-flex;align-items:center;gap:5px;}
+.add-btn:hover{background:var(--pink-md);border-color:var(--pink);color:var(--wine-dk);}
+.reset-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid var(--wine-md);background:var(--wine-lt);cursor:pointer;color:var(--wine-dk);display:inline-flex;align-items:center;gap:5px;}
+.month-grid-head{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:2px;}
+.month-grid-body{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px;}
+.cal-head{font-size:11px;color:var(--wine);text-align:center;padding:4px 0;font-weight:500;}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:50%;cursor:pointer;color:var(--text);border:1px solid transparent;}
+.cal-day:hover{background:var(--pink-lt);}
+.cal-day.today{background:var(--wine);color:#fff;font-weight:500;}
+.cal-day.marked{border-color:var(--wine-md);background:var(--wine-lt);color:var(--wine-dk);}
+.cal-day.empty{cursor:default;}
+.week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px;}
+.week-day-col{display:flex;flex-direction:column;gap:4px;}
+.week-day-head{font-size:11px;font-weight:500;color:var(--wine-dk);text-align:center;padding:5px 4px;background:var(--pink-lt);border-radius:8px;border:1px solid var(--pink-md);}
+.week-day-num{font-size:13px;font-weight:500;text-align:center;}
+.week-task-box{min-height:64px;border:1px solid var(--sand-md);border-radius:8px;padding:4px;font-size:11px;background:#fff;color:var(--text);}
+.week-task-box:focus{border-color:var(--wine);outline:none;}
+.year-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;}
+.month-card{border-radius:12px;padding:10px;}
+.month-card-name{font-size:13px;font-weight:500;margin-bottom:6px;color:var(--wine-dk);}
+.month-card textarea{min-height:48px;font-size:11px;}
+@media(max-width:520px){.two-col,.routine-block{grid-template-columns:1fr;}.week-row{grid-template-columns:repeat(4,1fr);}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-leaf"></i></div>
+    <div>
+      <div class="logo-text">my planner</div>
+      <div class="logo-sub">rooted. intentional. glowing.</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <span class="sync-status sync-saving" id="sync-status"><i class="ti ti-cloud"></i> connecting...</span>
+    <button class="reset-btn" onclick="resetDay()"><i class="ti ti-refresh"></i> reset day</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('daily',this)"><i class="ti ti-sun"></i> daily</button>
+  <button class="tab-btn" onclick="switchTab('weekly',this)"><i class="ti ti-calendar-week"></i> weekly</button>
+  <button class="tab-btn" onclick="switchTab('monthly',this)"><i class="ti ti-calendar-month"></i> monthly</button>
+  <button class="tab-btn" onclick="switchTab('yearly',this)"><i class="ti ti-sparkles"></i> yearly</button>
+</div>
+
+<!-- DAILY -->
+<div id="view-daily" class="view active">
+  <div class="date-row">
+    <p class="page-title" id="daily-title">Today</p>
+    <input type="date" class="date-input" id="daily-date" data-key="daily-date" onchange="updateDailyTitle();scheduleSave()">
+  </div>
+  <div class="accent-bar accent-wine"></div>
+  <div class="routine-block">
+    <div class="routine-card routine-morning">
+      <div class="routine-title"><i class="ti ti-sun"></i> morning ritual</div>
+      <div id="morning-checks"></div>
+    </div>
+    <div class="routine-card routine-evening">
+      <div class="routine-title"><i class="ti ti-moon"></i> evening wind-down</div>
+      <div id="evening-checks"></div>
+    </div>
+  </div>
+  <div class="section-header"><i class="ti ti-flame"></i> focus & movement</div>
+  <div class="check-grid" id="focus-checks"></div>
+  <div class="section-header"><i class="ti ti-list-check"></i> today's tasks</div>
+  <div id="task-list" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;"></div>
+  <button class="add-btn" onclick="addTask()"><i class="ti ti-plus"></i> add task</button>
+  <div class="section-header"><i class="ti ti-salad"></i> meal tracking</div>
+  <div class="two-col">
+    <div class="field-block"><div class="field-label">breakfast</div><textarea rows="2" data-key="meal-breakfast" placeholder="What nourished you this morning?"></textarea></div>
+    <div class="field-block"><div class="field-label">lunch</div><textarea rows="2" data-key="meal-lunch" placeholder="Midday fuel..."></textarea></div>
+    <div class="field-block"><div class="field-label">dinner</div><textarea rows="2" data-key="meal-dinner" placeholder="Evening plate..."></textarea></div>
+    <div class="field-block"><div class="field-label">snacks + water</div><textarea rows="2" data-key="meal-snacks" placeholder="Snacks + oz of water"></textarea></div>
+  </div>
+  <div class="section-header"><i class="ti ti-heart"></i> daily spiritual practice</div>
+  <textarea rows="3" data-key="spiritual" style="margin-bottom:12px;" placeholder="Gratitude, intention, prayer, affirmation..."></textarea>
+  <div class="section-header"><i class="ti ti-feather"></i> evening journal</div>
+  <textarea rows="4" data-key="journal" placeholder="How did today feel? What are you proud of? What carries into tomorrow?"></textarea>
+</div>
+
+<!-- WEEKLY -->
+<div id="view-weekly" class="view">
+  <div class="date-row">
+    <p class="page-title">week of</p>
+    <input type="date" class="date-input" id="weekly-date" data-key="weekly-date" onchange="scheduleSave()">
+  </div>
+  <div class="accent-bar accent-olive"></div>
+  <div class="section-header"><i class="ti ti-calendar"></i> week at a glance</div>
+  <div class="week-row" id="week-cols"></div>
+  <div class="section-header"><i class="ti ti-check"></i> weekly habits</div>
+  <div class="check-grid" id="weekly-checks"></div>
+  <div class="section-header"><i class="ti ti-bowl"></i> meal plan</div>
+  <div class="two-col">
+    <div class="field-block"><div class="field-label">meals to prep</div><textarea rows="3" data-key="w-meals-prep" placeholder="Sunday prep list..."></textarea></div>
+    <div class="field-block"><div class="field-label">grocery list</div><textarea rows="3" data-key="w-grocery" placeholder="What do you need?"></textarea></div>
+  </div>
+  <div class="section-header"><i class="ti ti-book-2"></i> deep focus work</div>
+  <div class="two-col">
+    <div class="field-block"><div class="field-label">projects</div><textarea rows="3" data-key="w-projects" placeholder="Progress made..."></textarea></div>
+    <div class="field-block"><div class="field-label">studying / learning</div><textarea rows="3" data-key="w-studying" placeholder="Topics covered..."></textarea></div>
+  </div>
+  <div class="section-header"><i class="ti ti-credit-card"></i> finances</div>
+  <div class="check-grid" id="fin-checks"></div>
+  <div class="section-header"><i class="ti ti-quote"></i> quote of the week</div>
+  <textarea rows="2" data-key="w-quote" style="margin-bottom:12px;" placeholder="Something that lit you up this week..."></textarea>
+  <div class="section-header"><i class="ti ti-sparkles"></i> weekly reflection</div>
+  <textarea rows="4" data-key="w-reflection" placeholder="What worked? What didn't? How are you stepping into next week?"></textarea>
+</div>
+
+<!-- MONTHLY -->
+<div id="view-monthly" class="view">
+  <div class="date-row">
+    <p class="page-title" id="monthly-title">Month</p>
+    <select class="date-input" id="month-select" onchange="updateMonthView();scheduleSave()" style="width:auto;">
+      <option value="0">January</option><option value="1">February</option><option value="2">March</option>
+      <option value="3">April</option><option value="4">May</option><option value="5">June</option>
+      <option value="6">July</option><option value="7">August</option><option value="8">September</option>
+      <option value="9">October</option><option value="10">November</option><option value="11">December</option>
+    </select>
+    <select class="date-input" id="year-select-m" onchange="updateMonthView();scheduleSave()" style="width:auto;">
+      <option>2025</option><option selected>2026</option><option>2027</option>
+    </select>
+  </div>
+  <div class="accent-bar accent-sand"></div>
+  <div class="section-header"><i class="ti ti-calendar"></i> calendar</div>
+  <div class="month-grid-head" id="cal-head-row"></div>
+  <div class="month-grid-body" id="cal-body"></div>
+  <div class="section-header"><i class="ti ti-target"></i> goals — reflect + set</div>
+  <div class="goals-grid">
+    <div class="goal-card g-personal"><div class="goal-card-header"><i class="ti ti-user" style="color:var(--pink-dk);font-size:13px"></i><span class="pill-tag pill-pink">personal</span></div><textarea data-key="mg-personal" placeholder="Last month... / This month..."></textarea></div>
+    <div class="goal-card g-relational"><div class="goal-card-header"><i class="ti ti-heart" style="color:var(--sand-dk);font-size:13px"></i><span class="pill-tag pill-sand">relational</span></div><textarea data-key="mg-relational" placeholder="Last month... / This month..."></textarea></div>
+    <div class="goal-card g-career"><div class="goal-card-header"><i class="ti ti-briefcase" style="color:var(--wine-dk);font-size:13px"></i><span class="pill-tag pill-wine">career</span></div><textarea data-key="mg-career" placeholder="Last month... / This month..."></textarea></div>
+    <div class="goal-card g-education"><div class="goal-card-header"><i class="ti ti-book-2" style="color:var(--olive-dk);font-size:13px"></i><span class="pill-tag pill-olive">education</span></div><textarea data-key="mg-education" placeholder="Last month... / This month..."></textarea></div>
+    <div class="goal-card g-health"><div class="goal-card-header"><i class="ti ti-leaf" style="color:var(--wine-dk);font-size:13px"></i><span class="pill-tag pill-wine">health</span></div><textarea data-key="mg-health" placeholder="Last month... / This month..."></textarea></div>
+  </div>
+  <div class="section-header"><i class="ti ti-list-check"></i> monthly checklist</div>
+  <div class="check-grid" id="monthly-checks"></div>
+  <div class="section-header"><i class="ti ti-coin"></i> financial audit</div>
+  <div class="two-col">
+    <div class="field-block"><div class="field-label">income vs expenses</div><textarea rows="3" data-key="m-income" placeholder="The breakdown..."></textarea></div>
+    <div class="field-block"><div class="field-label">savings + investments</div><textarea rows="3" data-key="m-savings" placeholder="Progress toward goals..."></textarea></div>
+  </div>
+  <div class="section-header"><i class="ti ti-home"></i> deep organization task</div>
+  <textarea rows="2" data-key="m-org" style="margin-bottom:12px;" placeholder="e.g. clean closet, reorganize kitchen, file documents..."></textarea>
+  <div class="section-header"><i class="ti ti-users"></i> social calendar</div>
+  <textarea rows="3" data-key="m-social" placeholder="Events, outings, people to see and celebrate..."></textarea>
+</div>
+
+<!-- YEARLY -->
+<div id="view-yearly" class="view">
+  <div style="margin-bottom:1.2rem;">
+    <div style="font-size:22px;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      2026 — the year of
+      <input type="text" data-key="y-word" style="width:150px;display:inline-block;border-top:none;border-left:none;border-right:none;border-radius:0;border-bottom:2px solid var(--sand);padding:0 4px;font-size:20px;font-weight:500;" placeholder="your word">
+    </div>
+    <div style="font-size:13px;color:var(--wine);margin-top:4px;font-style:italic;">big picture. long lens. rooted in intention.</div>
+  </div>
+  <div class="accent-bar accent-pink"></div>
+  <div class="section-header"><i class="ti ti-target"></i> yearly goals + milestones</div>
+  <div class="goals-grid">
+    <div class="goal-card g-personal"><div class="goal-card-header"><i class="ti ti-user" style="color:var(--pink-dk);font-size:13px"></i><span class="pill-tag pill-pink">personal</span></div><textarea data-key="yg-personal" placeholder="Goal + milestones + dates..."></textarea></div>
+    <div class="goal-card g-relational"><div class="goal-card-header"><i class="ti ti-heart" style="color:var(--sand-dk);font-size:13px"></i><span class="pill-tag pill-sand">relational</span></div><textarea data-key="yg-relational" placeholder="Goal + milestones + dates..."></textarea></div>
+    <div class="goal-card g-career"><div class="goal-card-header"><i class="ti ti-briefcase" style="color:var(--wine-dk);font-size:13px"></i><span class="pill-tag pill-wine">career</span></div><textarea data-key="yg-career" placeholder="Goal + milestones + dates..."></textarea></div>
+    <div class="goal-card g-education"><div class="goal-card-header"><i class="ti ti-book-2" style="color:var(--olive-dk);font-size:13px"></i><span class="pill-tag pill-olive">education</span></div><textarea data-key="yg-education" placeholder="Goal + milestones + dates..."></textarea></div>
+    <div class="goal-card g-health"><div class="goal-card-header"><i class="ti ti-leaf" style="color:var(--wine-dk);font-size:13px"></i><span class="pill-tag pill-wine">health</span></div><textarea data-key="yg-health" placeholder="Goal + milestones + dates..."></textarea></div>
+  </div>
+  <div class="section-header"><i class="ti ti-list-check"></i> annual checklist</div>
+  <div class="check-grid" id="yearly-checks"></div>
+  <div class="section-header"><i class="ti ti-stethoscope"></i> health appointments</div>
+  <div id="appt-list" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;"></div>
+  <button class="add-btn" onclick="addAppt()"><i class="ti ti-plus"></i> add appointment</button>
+  <div class="section-header"><i class="ti ti-car"></i> car maintenance</div>
+  <div class="two-col">
+    <div class="field-block"><div class="field-label">scheduled services</div><textarea rows="3" data-key="y-car-service" placeholder="Oil change, tires, inspection..."></textarea></div>
+    <div class="field-block"><div class="field-label">notes</div><textarea rows="3" data-key="y-car-notes" placeholder="Mileage reminders, things to watch..."></textarea></div>
+  </div>
+  <div class="section-header"><i class="ti ti-shopping-bag"></i> bulk grocery + stock-up</div>
+  <textarea rows="3" data-key="y-grocery" style="margin-bottom:12px;" placeholder="Pantry goals, Costco runs, household staples..."></textarea>
+  <div class="section-header"><i class="ti ti-eye"></i> vision board themes</div>
+  <textarea rows="3" data-key="y-vision" style="margin-bottom:12px;" placeholder="What does this year look and feel like? What are you calling in?"></textarea>
+  <div class="section-header"><i class="ti ti-calendar"></i> monthly snapshot</div>
+  <div class="year-grid" id="year-month-grid"></div>
+</div>
+
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getFirestore,doc,setDoc,onSnapshot}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig={
+  apiKey:"AIzaSyD8wUoEmZxfJ6iNuJziymuOzOT8qGM5U3A",
+  authDomain:"personal-planner-e4c56.firebaseapp.com",
+  projectId:"personal-planner-e4c56",
+  storageBucket:"personal-planner-e4c56.firebasestorage.app",
+  messagingSenderId:"53420461312",
+  appId:"1:53420461312:web:cf4f4db1b337f4278637e5"
+};
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const DOC=doc(db,'planner','main');
+
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const now=new Date();
+
+let state={};
+let saveTimer=null;
+let isLoading=false;
+
+function setStatus(s){
+  const el=document.getElementById('sync-status');
+  el.className='sync-status sync-'+s;
+  el.innerHTML=s==='saved'?'<i class="ti ti-cloud-check"></i> synced':s==='saving'?'<i class="ti ti-cloud-upload"></i> saving...':'<i class="ti ti-cloud-off"></i> offline';
+}
+
+function scheduleSave(){
+  if(isLoading)return;
+  setStatus('saving');
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(pushToFirebase,1200);
+}
+
+function collectState(){
+  const d={...state};
+  document.querySelectorAll('[data-key]').forEach(el=>{d[el.dataset.key]=el.value;});
+  document.querySelectorAll('.check-item[data-ck]').forEach(el=>{d['ck_'+el.dataset.ck]=el.classList.contains('done');});
+  const tasks=[];
+  document.querySelectorAll('#task-list .task-row').forEach(r=>{tasks.push({text:r.querySelector('input').value,done:r.querySelector('.chkbox').innerHTML==='✓'});});
+  d.tasks=tasks;
+  const appts=[];
+  document.querySelectorAll('#appt-list .appt-row').forEach(r=>{const ins=r.querySelectorAll('input');appts.push({name:ins[0].value,date:ins[1].value});});
+  d.appts=appts;
+  const weekNotes={};
+  document.querySelectorAll('.week-task-box[data-wday]').forEach(el=>{weekNotes[el.dataset.wday]=el.textContent;});
+  d.weekNotes=weekNotes;
+  const snapshots={};
+  document.querySelectorAll('.snap-ta').forEach(el=>{snapshots[el.dataset.key]=el.value;});
+  d.snapshots=snapshots;
+  const markedDays=[];
+  document.querySelectorAll('.cal-day.marked').forEach(el=>markedDays.push(el.textContent));
+  d.markedDays=markedDays;
+  return d;
+}
+
+async function pushToFirebase(){
+  try{
+    await setDoc(DOC,collectState());
+    setStatus('saved');
+  }catch(e){
+    setStatus('offline');
+  }
+}
+
+function applyState(d){
+  isLoading=true;
+  state=d;
+  document.querySelectorAll('[data-key]').forEach(el=>{if(d[el.dataset.key]!==undefined)el.value=d[el.dataset.key];});
+  document.querySelectorAll('.check-item[data-ck]').forEach(el=>{
+    const val=d['ck_'+el.dataset.ck];
+    el.classList.toggle('done',!!val);
+    el.querySelector('.chkbox').innerHTML=val?'✓':'';
+  });
+  document.getElementById('task-list').innerHTML='';
+  if(d.tasks)d.tasks.forEach(t=>addTask(t.text,t.done));
+  document.getElementById('appt-list').innerHTML='';
+  if(d.appts)d.appts.forEach(a=>addAppt(a.name,a.date));
+  if(d.weekNotes)document.querySelectorAll('.week-task-box[data-wday]').forEach(el=>{if(d.weekNotes[el.dataset.wday])el.textContent=d.weekNotes[el.dataset.wday];});
+  if(d.snapshots)document.querySelectorAll('.snap-ta').forEach(el=>{if(d.snapshots[el.dataset.key])el.value=d.snapshots[el.dataset.key];});
+  if(d.markedDays){
+    document.querySelectorAll('.cal-day:not(.empty)').forEach(el=>{
+      el.classList.toggle('marked',d.markedDays.includes(el.textContent));
+    });
+  }
+  isLoading=false;
+  setStatus('saved');
+}
+
+onSnapshot(DOC,snap=>{
+  if(snap.exists())applyState(snap.data());
+  else setStatus('saved');
+},{error:()=>setStatus('offline')});
+
+window.switchTab=function(tab,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  btn.classList.add('active');
+};
+
+window.resetDay=function(){
+  if(!confirm('Reset today\'s checkboxes? Notes and goals stay.'))return;
+  document.querySelectorAll('#morning-checks .check-item,#evening-checks .check-item,#focus-checks .check-item').forEach(el=>{
+    el.classList.remove('done');el.querySelector('.chkbox').innerHTML='';
+  });
+  document.getElementById('task-list').innerHTML='';
+  scheduleSave();
+};
+
+let ckIdx=0;
+function makeChecks(containerId,items){
+  const el=document.getElementById(containerId);if(!el)return;
+  items.forEach(([label,tag,tagClass])=>{
+    const key=containerId+'_'+ckIdx++;
+    const div=document.createElement('div');div.className='check-item';div.dataset.ck=key;
+    div.innerHTML=`<div class="chkbox"></div><span class="check-label">${label}</span>${tag?`<span class="pill-tag ${tagClass}" style="margin-left:auto">${tag}</span>`:''}`;
+    div.onclick=()=>{div.classList.toggle('done');div.querySelector('.chkbox').innerHTML=div.classList.contains('done')?'✓':'';scheduleSave();};
+    el.appendChild(div);
+  });
+}
+
+makeChecks('morning-checks',[['hygiene','',''],['meal','',''],['daily task list','',''],['movement / yoga','health','pill-wine'],['spiritual practice','','']]);
+makeChecks('evening-checks',[['hygiene','',''],['journaling','',''],['cleaning','',''],['review tasks','',''],['meal tracked','','']]);
+makeChecks('focus-checks',[['deep focus work block','career','pill-wine'],['yoga','health','pill-pink'],['movement','health','pill-pink'],['rest + self care','personal','pill-sand']]);
+makeChecks('weekly-checks',[['workouts + movement','health','pill-pink'],['events attended','',''],['admin tasks cleared','',''],['laundry done','',''],['house cleaned','',''],['plant chores','','pill-olive'],['hair care routine','','pill-sand'],['deep focus sessions','career','pill-wine']]);
+makeChecks('fin-checks',[['credit cards paid off','',''],['checked account balances','','']]);
+makeChecks('monthly-checks',[['deep cleaning','',''],['reflect on last month goals','','pill-sand'],['set new monthly goals','',''],['financial audit done','',''],['social calendar planned','relational','pill-olive'],['deep organization task','',''],['monthly check-ins','',''],['beauty maintenance','','pill-pink'],['rest day taken','health','pill-wine']]);
+makeChecks('yearly-checks',[['annual physical','health','pill-wine'],['dentist','health','pill-wine'],['eye exam','health','pill-wine'],['OBGYN','health','pill-wine'],['vision board created','personal','pill-pink'],['yearly goals set','',''],['bulk grocery stock-up','',''],['car registration / inspection','',''],['car oil change(s)','',''],['major financial review','','']]);
+
+window.addTask=function(text='',done=false){
+  const list=document.getElementById('task-list');
+  const row=document.createElement('div');row.className='task-row';row.style='display:flex;gap:6px;align-items:center;';
+  const chk=document.createElement('div');chk.className='chkbox';chk.style.cursor='pointer';
+  if(done)chk.innerHTML='✓';
+  const inp=document.createElement('input');inp.type='text';inp.style='flex:1;height:34px;';inp.placeholder='Task...';inp.value=text;
+  if(done)inp.style.textDecoration='line-through';
+  chk.onclick=()=>{chk.innerHTML=chk.innerHTML?'':'✓';inp.style.textDecoration=chk.innerHTML?'line-through':'none';scheduleSave();};
+  inp.oninput=scheduleSave;
+  const del=document.createElement('button');del.innerHTML='×';del.style='border:none;background:none;color:var(--sand);cursor:pointer;font-size:18px;padding:0 4px;';
+  del.onclick=()=>{row.remove();scheduleSave();};
+  row.appendChild(chk);row.appendChild(inp);row.appendChild(del);
+  list.appendChild(row);
+};
+
+window.addAppt=function(name='',date=''){
+  const list=document.getElementById('appt-list');
+  const row=document.createElement('div');row.className='appt-row';row.style='display:flex;gap:6px;align-items:center;';
+  row.innerHTML=`<input type="text" style="flex:2;height:34px;" placeholder="Appointment..." value="${name}"><input type="date" class="date-input" style="flex:1;height:34px;" value="${date}"><button onclick="this.parentElement.remove();scheduleSave()" style="border:none;background:none;color:var(--sand);cursor:pointer;font-size:18px;padding:0 4px;">×</button>`;
+  row.querySelectorAll('input').forEach(i=>i.oninput=scheduleSave);
+  list.appendChild(row);
+};
+
+window.scheduleSave=scheduleSave;
+
+function updateDailyTitle(){
+  const v=document.getElementById('daily-date').value;
+  if(!v)return;
+  const d=new Date(v+'T12:00:00');
+  document.getElementById('daily-title').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+}
+window.updateDailyTitle=updateDailyTitle;
+document.getElementById('daily-date').value=now.toISOString().split('T')[0];
+updateDailyTitle();
+document.getElementById('month-select').value=now.getMonth();
+
+function buildCalendar(month,year){
+  const headRow=document.getElementById('cal-head-row');
+  const body=document.getElementById('cal-body');
+  headRow.innerHTML='';body.innerHTML='';
+  DAYS.forEach(dy=>{const el=document.createElement('div');el.className='cal-head';el.textContent=dy;headRow.appendChild(el);});
+  const first=new Date(year,month,1).getDay();
+  const days=new Date(year,month+1,0).getDate();
+  for(let i=0;i<first;i++){const el=document.createElement('div');el.className='cal-day empty';body.appendChild(el);}
+  for(let d=1;d<=days;d++){
+    const el=document.createElement('div');el.className='cal-day';el.textContent=d;
+    if(year===now.getFullYear()&&month===now.getMonth()&&d===now.getDate())el.classList.add('today');
+    el.onclick=()=>{el.classList.toggle('marked');scheduleSave();};
+    body.appendChild(el);
+  }
+}
+window.updateMonthView=function(){
+  const m=parseInt(document.getElementById('month-select').value);
+  const y=parseInt(document.getElementById('year-select-m').value);
+  document.getElementById('monthly-title').textContent=MONTHS[m]+' '+y;
+  buildCalendar(m,y);
+};
+window.updateMonthView();
+
+function buildWeek(){
+  const col=document.getElementById('week-cols');col.innerHTML='';
+  const dow=now.getDay();
+  const monday=new Date(now);monday.setDate(now.getDate()-dow+1);
+  for(let i=0;i<7;i++){
+    const d=new Date(monday);d.setDate(monday.getDate()+i);
+    const isToday=d.toDateString()===now.toDateString();
+    const div=document.createElement('div');div.className='week-day-col';
+    const box=document.createElement('div');box.className='week-task-box';box.contentEditable='true';
+    box.dataset.wday=i;box.oninput=scheduleSave;
+    if(isToday)box.style.borderColor='var(--wine-md)';
+    div.innerHTML=`<div class="week-day-head" style="${isToday?'background:var(--wine);color:#fff;border-color:var(--wine);':''}">${DAYS[d.getDay()]}</div><div class="week-day-num" style="${isToday?'color:var(--wine);':''}">${d.getDate()}</div>`;
+    div.appendChild(box);col.appendChild(div);
+  }
+}
+buildWeek();
+
+function buildYearGrid(){
+  const grid=document.getElementById('year-month-grid');grid.innerHTML='';
+  const bgs=['var(--pink-lt)','var(--olive-lt)','var(--sand-lt)','var(--wine-lt)','var(--pink-lt)','var(--olive-lt)','var(--sand-lt)','var(--wine-lt)','var(--pink-lt)','var(--olive-lt)','var(--sand-lt)','var(--wine-lt)'];
+  const borders=['var(--pink)','var(--olive-md)','var(--sand)','var(--wine-md)','var(--pink)','var(--olive-md)','var(--sand)','var(--wine-md)','var(--pink)','var(--olive-md)','var(--sand)','var(--wine-md)'];
+  for(let m=0;m<12;m++){
+    const card=document.createElement('div');card.className='month-card';
+    card.style.background=bgs[m];card.style.border=`1px solid ${borders[m]}`;
+    const ta=document.createElement('textarea');ta.className='snap-ta';ta.dataset.key='snap_'+m;ta.placeholder='Key events, wins, focus...';ta.style.minHeight='48px';ta.style.fontSize='11px';ta.style.width='100%';ta.oninput=scheduleSave;
+    card.innerHTML=`<div class="month-card-name">${MONTHS[m]}</div>`;
+    card.appendChild(ta);grid.appendChild(card);
+  }
+}
+buildYearGrid();
+
+document.querySelectorAll('[data-key]').forEach(el=>el.addEventListener('input',scheduleSave));
+</script>
+</body>
+</html>
