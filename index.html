@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="apple-touch-icon" href="icon.png">
 <title>my planner</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
@@ -14,7 +13,7 @@
   --wine:#904d49;--wine-lt:#f7edec;--wine-md:#c98e8b;--wine-dk:#5c2e2b;
   --sand:#cbb39b;--sand-lt:#f7f1eb;--sand-md:#e0cfc0;--sand-dk:#7a6a56;
   --pink:#f2c4ce;--pink-lt:#fdf0f3;--pink-md:#f7d9e0;--pink-dk:#8c4a57;
-  --text:#1a1a1a;--text2:#555;--text3:#888;--bg:#fff;--bg2:#fafafa;--border:#e5e5e5;
+  --text:#1a1a1a;--text2:#555;--text3:#888;--bg:#fff;
 }
 body{font-family:system-ui,-apple-system,sans-serif;background:#fff;color:var(--text);padding:1.5rem 1rem;max-width:760px;margin:0 auto;}
 .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;flex-wrap:wrap;gap:8px;}
@@ -75,6 +74,8 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
 .add-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid var(--sand);background:var(--sand-lt);cursor:pointer;color:var(--sand-dk);display:inline-flex;align-items:center;gap:5px;}
 .add-btn:hover{background:var(--pink-md);border-color:var(--pink);color:var(--wine-dk);}
 .reset-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid var(--wine-md);background:var(--wine-lt);cursor:pointer;color:var(--wine-dk);display:inline-flex;align-items:center;gap:5px;}
+.reset-btn:hover{background:var(--wine-md);color:#fff;}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;}
 .month-grid-head{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:2px;}
 .month-grid-body{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px;}
 .cal-head{font-size:11px;color:var(--wine);text-align:center;padding:4px 0;font-weight:500;}
@@ -89,6 +90,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
 .week-day-num{font-size:13px;font-weight:500;text-align:center;}
 .week-task-box{min-height:64px;border:1px solid var(--sand-md);border-radius:8px;padding:4px;font-size:11px;background:#fff;color:var(--text);}
 .week-task-box:focus{border-color:var(--wine);outline:none;}
+.week-pinned{font-size:10px;color:var(--olive-dk);background:var(--olive-lt);border-radius:6px;padding:3px 5px;margin-bottom:3px;border:1px solid var(--olive-md);line-height:1.3;}
 .year-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;}
 .month-card{border-radius:12px;padding:10px;}
 .month-card-name{font-size:13px;font-weight:500;margin-bottom:6px;color:var(--wine-dk);}
@@ -106,9 +108,8 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
       <div class="logo-sub">rooted. intentional. glowing.</div>
     </div>
   </div>
-  <div style="display:flex;gap:8px;align-items:center;">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
     <span class="sync-status sync-saving" id="sync-status"><i class="ti ti-cloud"></i> connecting...</span>
-    <button class="reset-btn" onclick="resetDay()"><i class="ti ti-refresh"></i> reset day</button>
   </div>
 </div>
 
@@ -126,6 +127,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
     <input type="date" class="date-input" id="daily-date" data-key="daily-date" onchange="updateDailyTitle();scheduleSave()">
   </div>
   <div class="accent-bar accent-wine"></div>
+
   <div class="routine-block">
     <div class="routine-card routine-morning">
       <div class="routine-title"><i class="ti ti-sun"></i> morning ritual</div>
@@ -136,11 +138,17 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
       <div id="evening-checks"></div>
     </div>
   </div>
+
   <div class="section-header"><i class="ti ti-flame"></i> focus & movement</div>
   <div class="check-grid" id="focus-checks"></div>
+
   <div class="section-header"><i class="ti ti-list-check"></i> today's tasks</div>
   <div id="task-list" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;"></div>
-  <button class="add-btn" onclick="addTask()"><i class="ti ti-plus"></i> add task</button>
+  <div class="btn-row" style="margin-bottom:16px;">
+    <button class="add-btn" onclick="addTask()"><i class="ti ti-plus"></i> add task</button>
+    <button class="reset-btn" onclick="resetDay()"><i class="ti ti-refresh"></i> reset day</button>
+  </div>
+
   <div class="section-header"><i class="ti ti-salad"></i> meal tracking</div>
   <div class="two-col">
     <div class="field-block"><div class="field-label">breakfast</div><textarea rows="2" data-key="meal-breakfast" placeholder="What nourished you this morning?"></textarea></div>
@@ -148,8 +156,10 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
     <div class="field-block"><div class="field-label">dinner</div><textarea rows="2" data-key="meal-dinner" placeholder="Evening plate..."></textarea></div>
     <div class="field-block"><div class="field-label">snacks + water</div><textarea rows="2" data-key="meal-snacks" placeholder="Snacks + oz of water"></textarea></div>
   </div>
+
   <div class="section-header"><i class="ti ti-heart"></i> daily spiritual practice</div>
   <textarea rows="3" data-key="spiritual" style="margin-bottom:12px;" placeholder="Gratitude, intention, prayer, affirmation..."></textarea>
+
   <div class="section-header"><i class="ti ti-feather"></i> evening journal</div>
   <textarea rows="4" data-key="journal" placeholder="How did today feel? What are you proud of? What carries into tomorrow?"></textarea>
 </div>
@@ -161,24 +171,35 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
     <input type="date" class="date-input" id="weekly-date" data-key="weekly-date" onchange="scheduleSave()">
   </div>
   <div class="accent-bar accent-olive"></div>
+
   <div class="section-header"><i class="ti ti-calendar"></i> week at a glance</div>
   <div class="week-row" id="week-cols"></div>
+
+  <div class="btn-row" style="margin-bottom:16px;">
+    <button class="reset-btn" onclick="resetWeek()"><i class="ti ti-refresh"></i> reset week</button>
+  </div>
+
   <div class="section-header"><i class="ti ti-check"></i> weekly habits</div>
   <div class="check-grid" id="weekly-checks"></div>
+
   <div class="section-header"><i class="ti ti-bowl"></i> meal plan</div>
   <div class="two-col">
     <div class="field-block"><div class="field-label">meals to prep</div><textarea rows="3" data-key="w-meals-prep" placeholder="Sunday prep list..."></textarea></div>
     <div class="field-block"><div class="field-label">grocery list</div><textarea rows="3" data-key="w-grocery" placeholder="What do you need?"></textarea></div>
   </div>
+
   <div class="section-header"><i class="ti ti-book-2"></i> deep focus work</div>
   <div class="two-col">
     <div class="field-block"><div class="field-label">projects</div><textarea rows="3" data-key="w-projects" placeholder="Progress made..."></textarea></div>
     <div class="field-block"><div class="field-label">studying / learning</div><textarea rows="3" data-key="w-studying" placeholder="Topics covered..."></textarea></div>
   </div>
+
   <div class="section-header"><i class="ti ti-credit-card"></i> finances</div>
   <div class="check-grid" id="fin-checks"></div>
+
   <div class="section-header"><i class="ti ti-quote"></i> quote of the week</div>
   <textarea rows="2" data-key="w-quote" style="margin-bottom:12px;" placeholder="Something that lit you up this week..."></textarea>
+
   <div class="section-header"><i class="ti ti-sparkles"></i> weekly reflection</div>
   <textarea rows="4" data-key="w-reflection" placeholder="What worked? What didn't? How are you stepping into next week?"></textarea>
 </div>
@@ -198,9 +219,11 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
     </select>
   </div>
   <div class="accent-bar accent-sand"></div>
+
   <div class="section-header"><i class="ti ti-calendar"></i> calendar</div>
   <div class="month-grid-head" id="cal-head-row"></div>
   <div class="month-grid-body" id="cal-body"></div>
+
   <div class="section-header"><i class="ti ti-target"></i> goals — reflect + set</div>
   <div class="goals-grid">
     <div class="goal-card g-personal"><div class="goal-card-header"><i class="ti ti-user" style="color:var(--pink-dk);font-size:13px"></i><span class="pill-tag pill-pink">personal</span></div><textarea data-key="mg-personal" placeholder="Last month... / This month..."></textarea></div>
@@ -209,15 +232,19 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
     <div class="goal-card g-education"><div class="goal-card-header"><i class="ti ti-book-2" style="color:var(--olive-dk);font-size:13px"></i><span class="pill-tag pill-olive">education</span></div><textarea data-key="mg-education" placeholder="Last month... / This month..."></textarea></div>
     <div class="goal-card g-health"><div class="goal-card-header"><i class="ti ti-leaf" style="color:var(--wine-dk);font-size:13px"></i><span class="pill-tag pill-wine">health</span></div><textarea data-key="mg-health" placeholder="Last month... / This month..."></textarea></div>
   </div>
+
   <div class="section-header"><i class="ti ti-list-check"></i> monthly checklist</div>
   <div class="check-grid" id="monthly-checks"></div>
+
   <div class="section-header"><i class="ti ti-coin"></i> financial audit</div>
   <div class="two-col">
     <div class="field-block"><div class="field-label">income vs expenses</div><textarea rows="3" data-key="m-income" placeholder="The breakdown..."></textarea></div>
     <div class="field-block"><div class="field-label">savings + investments</div><textarea rows="3" data-key="m-savings" placeholder="Progress toward goals..."></textarea></div>
   </div>
+
   <div class="section-header"><i class="ti ti-home"></i> deep organization task</div>
   <textarea rows="2" data-key="m-org" style="margin-bottom:12px;" placeholder="e.g. clean closet, reorganize kitchen, file documents..."></textarea>
+
   <div class="section-header"><i class="ti ti-users"></i> social calendar</div>
   <textarea rows="3" data-key="m-social" placeholder="Events, outings, people to see and celebrate..."></textarea>
 </div>
@@ -232,6 +259,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
     <div style="font-size:13px;color:var(--wine);margin-top:4px;font-style:italic;">big picture. long lens. rooted in intention.</div>
   </div>
   <div class="accent-bar accent-pink"></div>
+
   <div class="section-header"><i class="ti ti-target"></i> yearly goals + milestones</div>
   <div class="goals-grid">
     <div class="goal-card g-personal"><div class="goal-card-header"><i class="ti ti-user" style="color:var(--pink-dk);font-size:13px"></i><span class="pill-tag pill-pink">personal</span></div><textarea data-key="yg-personal" placeholder="Goal + milestones + dates..."></textarea></div>
@@ -240,20 +268,26 @@ textarea:focus,input:focus,select:focus{border-color:var(--wine);}
     <div class="goal-card g-education"><div class="goal-card-header"><i class="ti ti-book-2" style="color:var(--olive-dk);font-size:13px"></i><span class="pill-tag pill-olive">education</span></div><textarea data-key="yg-education" placeholder="Goal + milestones + dates..."></textarea></div>
     <div class="goal-card g-health"><div class="goal-card-header"><i class="ti ti-leaf" style="color:var(--wine-dk);font-size:13px"></i><span class="pill-tag pill-wine">health</span></div><textarea data-key="yg-health" placeholder="Goal + milestones + dates..."></textarea></div>
   </div>
+
   <div class="section-header"><i class="ti ti-list-check"></i> annual checklist</div>
   <div class="check-grid" id="yearly-checks"></div>
+
   <div class="section-header"><i class="ti ti-stethoscope"></i> health appointments</div>
   <div id="appt-list" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;"></div>
   <button class="add-btn" onclick="addAppt()"><i class="ti ti-plus"></i> add appointment</button>
+
   <div class="section-header"><i class="ti ti-car"></i> car maintenance</div>
   <div class="two-col">
     <div class="field-block"><div class="field-label">scheduled services</div><textarea rows="3" data-key="y-car-service" placeholder="Oil change, tires, inspection..."></textarea></div>
     <div class="field-block"><div class="field-label">notes</div><textarea rows="3" data-key="y-car-notes" placeholder="Mileage reminders, things to watch..."></textarea></div>
   </div>
+
   <div class="section-header"><i class="ti ti-shopping-bag"></i> bulk grocery + stock-up</div>
   <textarea rows="3" data-key="y-grocery" style="margin-bottom:12px;" placeholder="Pantry goals, Costco runs, household staples..."></textarea>
+
   <div class="section-header"><i class="ti ti-eye"></i> vision board themes</div>
   <textarea rows="3" data-key="y-vision" style="margin-bottom:12px;" placeholder="What does this year look and feel like? What are you calling in?"></textarea>
+
   <div class="section-header"><i class="ti ti-calendar"></i> monthly snapshot</div>
   <div class="year-grid" id="year-month-grid"></div>
 </div>
@@ -279,6 +313,13 @@ const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov',
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const now=new Date();
 
+// Pinned todos per day index (0=Sun,1=Mon,...,6=Sat)
+const PINNED={
+  0:['☀️ 15 min industry research'],
+  1:['📚 studying session'],
+  2:['🔨 building session'],
+};
+
 let state={};
 let saveTimer=null;
 let isLoading=false;
@@ -295,6 +336,7 @@ function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(pushToFirebase,1200);
 }
+window.scheduleSave=scheduleSave;
 
 function collectState(){
   const d={...state};
@@ -319,17 +361,12 @@ function collectState(){
 }
 
 async function pushToFirebase(){
-  try{
-    await setDoc(DOC,collectState());
-    setStatus('saved');
-  }catch(e){
-    setStatus('offline');
-  }
+  try{await setDoc(DOC,collectState());setStatus('saved');}
+  catch(e){setStatus('offline');}
 }
 
 function applyState(d){
-  isLoading=true;
-  state=d;
+  isLoading=true;state=d;
   document.querySelectorAll('[data-key]').forEach(el=>{if(d[el.dataset.key]!==undefined)el.value=d[el.dataset.key];});
   document.querySelectorAll('.check-item[data-ck]').forEach(el=>{
     const val=d['ck_'+el.dataset.ck];
@@ -342,13 +379,8 @@ function applyState(d){
   if(d.appts)d.appts.forEach(a=>addAppt(a.name,a.date));
   if(d.weekNotes)document.querySelectorAll('.week-task-box[data-wday]').forEach(el=>{if(d.weekNotes[el.dataset.wday])el.textContent=d.weekNotes[el.dataset.wday];});
   if(d.snapshots)document.querySelectorAll('.snap-ta').forEach(el=>{if(d.snapshots[el.dataset.key])el.value=d.snapshots[el.dataset.key];});
-  if(d.markedDays){
-    document.querySelectorAll('.cal-day:not(.empty)').forEach(el=>{
-      el.classList.toggle('marked',d.markedDays.includes(el.textContent));
-    });
-  }
-  isLoading=false;
-  setStatus('saved');
+  if(d.markedDays)document.querySelectorAll('.cal-day:not(.empty)').forEach(el=>{el.classList.toggle('marked',d.markedDays.includes(el.textContent));});
+  isLoading=false;setStatus('saved');
 }
 
 onSnapshot(DOC,snap=>{
@@ -364,11 +396,32 @@ window.switchTab=function(tab,btn){
 };
 
 window.resetDay=function(){
-  if(!confirm('Reset today\'s checkboxes? Notes and goals stay.'))return;
+  if(!confirm('Reset today — clear checkboxes, tasks, and text fields?'))return;
+  // clear checkboxes
   document.querySelectorAll('#morning-checks .check-item,#evening-checks .check-item,#focus-checks .check-item').forEach(el=>{
     el.classList.remove('done');el.querySelector('.chkbox').innerHTML='';
   });
+  // clear task list
   document.getElementById('task-list').innerHTML='';
+  // clear daily text fields
+  ['meal-breakfast','meal-lunch','meal-dinner','meal-snacks','spiritual','journal'].forEach(k=>{
+    const el=document.querySelector(`[data-key="${k}"]`);if(el)el.value='';
+  });
+  scheduleSave();
+};
+
+window.resetWeek=function(){
+  if(!confirm('Reset the week — clear weekly habit checkboxes, week notes, and weekly text fields?'))return;
+  // clear weekly checkboxes
+  document.querySelectorAll('#weekly-checks .check-item,#fin-checks .check-item').forEach(el=>{
+    el.classList.remove('done');el.querySelector('.chkbox').innerHTML='';
+  });
+  // clear week day boxes
+  document.querySelectorAll('.week-task-box[data-wday]').forEach(el=>{el.textContent='';});
+  // clear weekly text fields
+  ['w-meals-prep','w-grocery','w-projects','w-studying','w-quote','w-reflection'].forEach(k=>{
+    const el=document.querySelector(`[data-key="${k}"]`);if(el)el.value='';
+  });
   scheduleSave();
 };
 
@@ -415,8 +468,6 @@ window.addAppt=function(name='',date=''){
   list.appendChild(row);
 };
 
-window.scheduleSave=scheduleSave;
-
 function updateDailyTitle(){
   const v=document.getElementById('daily-date').value;
   if(!v)return;
@@ -457,13 +508,34 @@ function buildWeek(){
   const monday=new Date(now);monday.setDate(now.getDate()-dow+1);
   for(let i=0;i<7;i++){
     const d=new Date(monday);d.setDate(monday.getDate()+i);
+    const dayOfWeek=d.getDay(); // 0=Sun,1=Mon,...
     const isToday=d.toDateString()===now.toDateString();
     const div=document.createElement('div');div.className='week-day-col';
+
+    const head=document.createElement('div');
+    head.className='week-day-head';
+    head.style=isToday?'background:var(--wine);color:#fff;border-color:var(--wine);':'';
+    head.textContent=DAYS[d.getDay()];
+
+    const num=document.createElement('div');
+    num.className='week-day-num';
+    num.style=isToday?'color:var(--wine);':'';
+    num.textContent=d.getDate();
+
     const box=document.createElement('div');box.className='week-task-box';box.contentEditable='true';
     box.dataset.wday=i;box.oninput=scheduleSave;
     if(isToday)box.style.borderColor='var(--wine-md)';
-    div.innerHTML=`<div class="week-day-head" style="${isToday?'background:var(--wine);color:#fff;border-color:var(--wine);':''}">${DAYS[d.getDay()]}</div><div class="week-day-num" style="${isToday?'color:var(--wine);':''}">${d.getDate()}</div>`;
-    div.appendChild(box);col.appendChild(div);
+
+    // add pinned todos for specific days
+    if(PINNED[dayOfWeek]){
+      PINNED[dayOfWeek].forEach(pin=>{
+        const p=document.createElement('div');p.className='week-pinned';p.textContent=pin;
+        box.appendChild(p);
+      });
+    }
+
+    div.appendChild(head);div.appendChild(num);div.appendChild(box);
+    col.appendChild(div);
   }
 }
 buildWeek();
